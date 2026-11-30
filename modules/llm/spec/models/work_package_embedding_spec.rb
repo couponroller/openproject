@@ -77,4 +77,14 @@ RSpec.describe WorkPackageEmbedding do
       expect(sql).to match(/AS MATERIALIZED \(.*ORDER BY distance LIMIT 10\) SELECT .* WHERE distance < /)
     end
   end
+
+  describe ".with_iterative_index_scan" do
+    it "scans the HNSW index iteratively within the block" do
+      setting = described_class.with_iterative_index_scan do
+        described_class.connection.select_value("SHOW hnsw.iterative_scan")
+      end
+
+      expect(setting).to eq("relaxed_order")
+    end
+  end
 end
