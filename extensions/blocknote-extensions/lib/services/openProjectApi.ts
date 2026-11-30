@@ -406,11 +406,21 @@ export async function fetchAllowedValueById(
   return data._embedded?.elements?.[0];
 }
 
-export async function searchWorkPackages(query:string):Promise<WorkPackage[]> {
+interface SearchWorkPackagesOptions {
+  limit?:number;
+}
+
+export async function searchWorkPackages(
+  query:string,
+  { limit }:SearchWorkPackagesOptions = {}
+):Promise<WorkPackage[]> {
   const params = new URLSearchParams({
     filters: JSON.stringify([{ typeahead: { operator: '**', values: [query] } }]),
     sortBy: JSON.stringify([['exactMatch', 'desc'], ['updatedAt', 'desc']]),
   });
+  if (limit !== undefined) {
+    params.set('pageSize', String(limit));
+  }
 
   const data = await get<OpenProjectResponse>(`/api/v3/work_packages?${params.toString()}`);
   return data?._embedded?.elements as unknown as WorkPackage[] ?? [];
