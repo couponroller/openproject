@@ -297,6 +297,7 @@ class UsersController < ApplicationController
     result = Users::DeleteService.new(model: @user, user: User.current).call
 
     if result.success?
+      log_out_deleted_self if self_delete
       flash[:notice] = I18n.t("account.deletion_pending")
     else
       flash[:error] = result.errors.full_messages.join(", ")
@@ -314,6 +315,13 @@ class UsersController < ApplicationController
   end
 
   private
+
+  # The delete service only unsets User.current, so the deleted user is passed
+  # explicitly. This resets the session, so a flash can be set afterwards.
+  def log_out_deleted_self
+    ::Users::LogoutService.new(controller: self).call!(@user)
+    clear_site_data
+  end
 
   def update_user_notification_setting(update_params)
     global_setting = @user.notification_settings.find_or_initialize_by(project: nil)

@@ -351,7 +351,7 @@ RSpec.describe UsersController do
         context "when the setting users_deletable_by_self is set to true",
                 with_settings: { users_deletable_by_self: true } do
           before do
-            post :destroy, params:
+            post :destroy, params:, session: session_value_for(user)
           end
 
           it do
@@ -359,6 +359,14 @@ RSpec.describe UsersController do
           end
 
           it { expect(flash[:notice]).to eq(I18n.t("account.deletion_pending")) }
+
+          it "logs the user out" do
+            expect(session[:user_id]).to be_nil
+          end
+
+          it "clears the site data" do
+            expect(response.headers["Clear-Site-Data"]).to eq('"storage"')
+          end
         end
 
         context "when the setting users_deletable_by_self is set to false",
