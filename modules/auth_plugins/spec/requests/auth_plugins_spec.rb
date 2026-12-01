@@ -118,3 +118,29 @@ RSpec.describe OpenProject::Plugins::AuthPlugin, with_ee: %i[sso_auth_providers]
     end
   end
 end
+
+RSpec.describe OpenProject::Plugins::AuthPlugin, with_ee: [] do # rubocop:disable RSpec/SpecFilePathFormat
+  describe ".filtered_strategy?" do
+    it "allows the environment-seeded Authentik provider without an Enterprise token" do
+      expect(described_class.filtered_strategy?(:openid_connect, { name: "authentik" })).to be true
+    end
+
+    it "keeps other SSO providers Enterprise-gated" do
+      expect(described_class.filtered_strategy?(:openid_connect, { name: "keycloak" })).to be false
+    end
+
+    it "keeps the development provider available" do
+      expect(described_class.filtered_strategy?(:developer, { name: "developer" })).to be true
+    end
+  end
+
+  describe ".providers_for" do
+    it "returns only Authentik when no Enterprise feature is enabled" do
+      providers = -> { [{ name: "authentik" }, { name: "keycloak" }] }
+      allow(described_class).to receive(:strategies).and_return(openid_connect: [providers])
+
+      expect(described_class.providers_for(:openid_connect).map { |provider| provider[:name] })
+        .to eq(["authentik"])
+    end
+  end
+end

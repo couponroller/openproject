@@ -91,7 +91,7 @@ module OpenProject::Plugins
 
     def self.filtered_strategy?(_strategy_key, provider)
       name = provider[:name]&.to_s
-      EnterpriseToken.allows_to?(:sso_auth_providers) || name == "developer"
+      EnterpriseToken.allows_to?(:sso_auth_providers) || %w[authentik developer].include?(name)
     end
 
     def self.strategy_key(strategy)
